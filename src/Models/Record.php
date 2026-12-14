@@ -4,15 +4,17 @@ namespace Moox\Record\Models;
 
 use Illuminate\Database\Eloquent\Relations\MorphTo;
 use Moox\Core\Entities\Items\Record\BaseRecordModel;
+use Moox\Core\Traits\InteractsWithCustomFields;
 use Moox\Core\Traits\Taxonomy\HasModelTaxonomy;
 use Moox\Record\Enums\RecordStatus;
 
 class Record extends BaseRecordModel
 {
-    use HasModelTaxonomy;
+    use HasModelTaxonomy, InteractsWithCustomFields;
 
     protected $fillable = [
         'title',
+        'description',
         'content',
         'status',
         'slug',
@@ -29,6 +31,7 @@ class Record extends BaseRecordModel
 
     protected $casts = [
         'title' => 'string',
+        'description' => 'string',
         'status' => RecordStatus::class,
         'slug' => 'string',
         'permalink' => 'string',

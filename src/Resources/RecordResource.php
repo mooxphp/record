@@ -1,6 +1,6 @@
 <?php
 
-namespace Moox\Record\Moox\Entities\Records\Record;
+namespace Moox\Record\Resources;
 
 use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\Select;
@@ -10,18 +10,20 @@ use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Moox\Core\Entities\Items\Record\BaseRecordResource;
+use Moox\Core\Traits\HasCustomFields;
 use Moox\Core\Traits\Tabs\HasResourceTabs;
 use Moox\Core\Traits\Taxonomy\HasResourceTaxonomy;
 use Moox\Record\Enums\RecordStatus;
 use Moox\Record\Models\Record;
-use Moox\Record\Moox\Entities\Records\Record\Pages\CreateRecord;
-use Moox\Record\Moox\Entities\Records\Record\Pages\EditRecord;
-use Moox\Record\Moox\Entities\Records\Record\Pages\ListRecords;
-use Moox\Record\Moox\Entities\Records\Record\Pages\ViewRecord;
+use Moox\Record\Resources\Record\Pages\CreateRecord;
+use Moox\Record\Resources\Record\Pages\EditRecord;
+use Moox\Record\Resources\Record\Pages\ListRecords;
+use Moox\Record\Resources\Record\Pages\ViewRecord;
 use Moox\Slug\Forms\Components\TitleWithSlugInput;
 
 class RecordResource extends BaseRecordResource
 {
+    use HasCustomFields;
     use HasResourceTabs;
     use HasResourceTaxonomy;
 
@@ -71,10 +73,12 @@ class RecordResource extends BaseRecordResource
                                 slugRuleUniqueParameters: [
                                     'table' => 'records',
                                     'column' => 'slug',
+                                    'ignoreRecord' => true,
                                 ]
                             ),
                             RichEditor::make('description')
                                 ->label(__('core::core.description')),
+                            ...static::customFieldComponents(),
                             Grid::make(2)
                                 ->schema([
                                     static::getFooterActions()->columnSpan(1),
@@ -102,6 +106,7 @@ class RecordResource extends BaseRecordResource
                                 ->schema([
                                     static::getAuthorSelect(),
                                 ]),
+                            ...static::customFieldComponents('sidebar'),
                             Section::make('')
                                 ->schema([
                                     ...static::getStandardCopyableFields(),
@@ -139,6 +144,7 @@ class RecordResource extends BaseRecordResource
                     ->label(__('core::core.content'))
                     ->searchable()
                     ->sortable(),
+                ...static::customFieldColumns(),
                 TextColumn::make('custom_properties')
                     ->limit(50),
                 TextColumn::make('created_at')
@@ -152,6 +158,7 @@ class RecordResource extends BaseRecordResource
             ->toolbarActions([...static::getBulkActions()])
             ->filters([
                 ...static::getTaxonomyFilters(),
+                ...static::customFieldFilters(),
             ])->deferFilters(false)
             ->persistFiltersInSession();
     }
